@@ -59,7 +59,7 @@ body.dark{color-scheme:dark;--bg:#0e1726;--surface:#152236;--surface2:#1d2b40;--
  <div class="topbar"><button class="toggle" id="theme">☀ Claro</button><span class="topmuted">Atualização automática</span><strong class="topvalue" id="refresh-state">10s</strong><span class="topmuted">Última atualização</span><strong class="topvalue" id="updated">—</strong><button class="btn" id="refresh">↻</button></div>
  <div class="content">
   <section id="view-overview">
-   <div class="pagehead"><div><h1>Visão geral da mineração</h1><p>Indicadores conectados ao minerador, pool e nó WAM. Campos sem fonte são mostrados como indisponíveis.</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" id="connection">Conectando fontes…</span><span class="chip" id="build-id" style="background:#fff4e6;color:#9a5700;font-weight:700">BUILD 91F6C8D</span><form method="POST" action="/api/miner-control" style="display:contents"><input type="hidden" name="action" value="stop"><button class="btn" id="miner-pause" type="submit" style="border-color:#d97706;color:#b45309;font-weight:700;cursor:pointer">⏸ Pausar mineração</button></form><form method="POST" action="/api/miner-control" style="display:contents"><input type="hidden" name="action" value="start"><button class="btn" id="miner-start" type="submit" style="border-color:#0ca765;color:#087c4a;font-weight:700;cursor:pointer">▶ Iniciar mineração</button></form></div></div><div class="hint" id="miner-control-message" role="status" aria-live="polite" style="margin:-8px 0 12px"></div>
+   <div class="pagehead"><div><h1>Visão geral da mineração</h1><p>Indicadores conectados ao minerador, pool e nó WAM. Campos sem fonte são mostrados como indisponíveis.</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" id="connection">Conectando fontes…</span><span class="chip" id="build-id" style="background:#fff4e6;color:#9a5700;font-weight:700">BUILD WAM-02</span><form method="POST" action="/api/miner-control" style="display:contents"><input type="hidden" name="action" value="stop"><button class="btn" id="miner-pause" type="submit" style="border-color:#d97706;color:#b45309;font-weight:700;cursor:pointer">⏸ Pausar mineração</button></form><form method="POST" action="/api/miner-control" style="display:contents"><input type="hidden" name="action" value="start"><button class="btn" id="miner-start" type="submit" style="border-color:#0ca765;color:#087c4a;font-weight:700;cursor:pointer">▶ Iniciar mineração</button></form></div></div><div class="hint" id="miner-control-message" role="status" aria-live="polite" style="margin:-8px 0 12px"></div>
    <div class="cards">
     <article class="card"><div class="metrichead"><span class="ico">◉</span>Velocidade de mineração</div><div class="metric" id="hashrate">—</div><div class="hint" id="hashrate-hint">Aguardando estatística do minerador</div></article>
     <article class="card"><div class="metrichead"><span class="ico blue">▱</span>Threads ativas</div><div class="metric" id="threads">—</div><div class="hint" id="cpu-hint">Uso de CPU indisponível</div></article>
@@ -174,7 +174,7 @@ function renderMiner(d){const items=[["Status do serviço",d.serviceActive===tru
 function renderMining(d){last.mining=d;const active=d.serviceActive===true||d.minerActive===true;const paused=d.serviceActive===false;const pauseBtn=$("miner-pause"),startBtn=$("miner-start");if(pauseBtn)pauseBtn.disabled=false;if(startBtn)startBtn.disabled=false;setText("miner-control-message",active?"Minerador em execução.":paused?"Mineração pausada.":"Estado do serviço aguardando confirmação.");setMetric("hashrate",d.hashrate,"H/s");setText("hashrate-hint",d.hashrate==null?"Sem estatística reportada pelo minerador":"Velocidade recebida da fonte local");setText("threads",d.activeThreads==null?(d.threads==null?null:d.threads+" configuradas"):d.activeThreads+(d.cpuCount||d.totalCpus?" / "+(d.cpuCount||d.totalCpus):" ativas"));setText("cpu-hint",d.cpuPercent==null?"Uso de CPU não informado":"Uso de CPU: "+number(d.cpuPercent,1)+"%");setMetric("blocks-found",d.blocksFound);setText("blocks-hint",d.blocksFound==null?"Contagem individual não fornecida pelo processo":"Fonte: "+(d.blocksFoundSource||"minerador"));setMetric("shares",d.validShares);setText("reject-rate",d.validShares==null&&d.rejectedShares==null?"Shares não informadas":"Válidas: "+val(d.validShares)+" · Rejeitadas: "+val(d.rejectedShares)+(d.rejectRate==null?"":" · Rejeição: "+number(d.rejectRate,2)+"%"));setText("uptime",d.uptime);setText("miner-state",d.serviceActive===true||d.minerActive===true?"Serviço de mineração ativo":d.serviceActive===false||d.minerActive===false?"Serviço inativo":"Status não confirmado");$("side-status").textContent=d.serviceActive===true||d.minerActive===true?"Serviço online":d.serviceActive===false?"Serviço offline":"Status desconhecido";$("side-dot").className=(d.serviceActive===true||d.minerActive===true)?"online":"online offline";$("connection").textContent=d.monitorConnected===true?"Monitor local conectado":"Monitor local sem confirmação";$("miner-chip").textContent=d.serviceActive===true||d.minerActive===true?"Ativo":"Não confirmado";renderMiner(d);renderThreads(d);renderChart(d.hashrateHistory||d.history||[]);$("chain-info").innerHTML=[["Altura local",d.height],["Altura dos cabeçalhos",d.headers],["Dificuldade",d.difficulty],["Pares conectados",d.peers],["Sincronização",d.synced===true?"Sincronizado":d.synced===false?"Sincronizando":null]].map(([k,v])=>row(k,v)).join("");$("blocks-table").innerHTML=[["Blocos reportados pelo minerador",d.blocksFound,d.blocksFoundSource||"Minerador"],["Blocos aceitos pelo nó",d.blocksAccepted,d.blocksAcceptedSource||"Nó"],["Altura atual do nó",d.height,"Nó local"],["Último bloco",d.lastBlockHash,"Nó local"]].map(([k,v,s])=>'<tr><td>'+escapeHtml(k)+'</td><td>'+escapeHtml(val(v))+'</td><td>'+escapeHtml(s)+'</td></tr>').join("");}
 function moneyBrl(v){return v===null||v===undefined||!Number.isFinite(Number(v))?"Indisponível":Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:6})}
 function renderMarket(m){last.market=m;if(!m||m.available!==true){["wam-price-brl","balance-brl","paid-brl","earned-brl"].forEach(id=>setText(id,"Indisponível"));$("wam-price-change").textContent=m?.error||"Cotação não disponível";$("market-updated").textContent="Indisponível";$("market-info").innerHTML=[["Fonte",m?.source||"CoinGecko"],["Status","Cotação indisponível"],["Motivo",m?.error||"Sem resposta"]].map(([k,v])=>row(k,v)).join("");return}setText("wam-price-brl",moneyBrl(m.priceBrl));setText("wam-price-change",m.change24hBrl==null?"Variação 24h indisponível":"Variação 24h: "+number(m.change24hBrl,2)+"%");$("market-updated").textContent="Atualizado "+new Date(m.updatedAt).toLocaleTimeString("pt-BR");const p=last.pool?.data||{};const b=p.balance,paid=p.totalPaid,total=b==null||paid==null?null:Number(b)+Number(paid);setText("balance-brl",b==null?null:moneyBrl(Number(b)*m.priceBrl));setText("paid-brl",paid==null?null:moneyBrl(Number(paid)*m.priceBrl));setText("earned-brl",total==null?null:moneyBrl(total*m.priceBrl));$("market-info").innerHTML=[["Preço WAM/BRL",moneyBrl(m.priceBrl)],["Preço WAM/USD",m.priceUsd==null?null:"US$ "+number(m.priceUsd,8)],["Variação 24h",m.change24hBrl==null?null:number(m.change24hBrl,2)+"%"],["Capitalização",m.marketCapBrl==null?null:moneyBrl(m.marketCapBrl)],["Volume 24h",m.volume24hBrl==null?null:moneyBrl(m.volume24hBrl)],["Fonte",m.source],["Atualizado",new Date(m.updatedAt).toLocaleString("pt-BR")]].map(([k,v])=>row(k,v)).join("")}
-function renderPool(d){last.pool=d;if(!d||d.available!==true){["balance","paid","earned","balance-brl","paid-brl","earned-brl"].forEach(id=>setText(id,"Indisponível"));$("wallet-info").innerHTML=[["Endereço",WAM_WALLET_PLACEHOLDER],["Status da pool","Indisponível"],["Motivo",d?.error||"A API da pool não respondeu"],["Fonte",d?.source||"Pool WAM"]].map(([k,v])=>row(k,v)).join("");renderMarket(last.market);return}const p=d.data||{};const balance=p.balance,paid=p.totalPaid,valid=p.validShares,rejected=p.rejectedShares;setMetric("balance",balance==null?null:number(balance,8),"WAM");setMetric("paid",paid==null?null:number(paid,8),"WAM");setMetric("earned",balance==null||paid==null?null:number(Number(balance)+Number(paid),8),"WAM");if(valid!=null)setMetric("shares",valid);if(valid!=null||rejected!=null){const total=Number(valid||0)+Number(rejected||0);setText("reject-rate","Válidas: "+val(valid)+" · Rejeitadas: "+val(rejected)+(total>0?" · Rejeição: "+number(Number(rejected||0)/total*100,2)+"%":""))}else if(last.mining?.validShares!=null)setMetric("shares",last.mining.validShares);$("wallet-info").innerHTML=[["Endereço",WAM_WALLET_PLACEHOLDER],["Saldo pendente na pool",balance==null?null:number(balance,8)+" WAM"],["Total pago pela pool",paid==null?null:number(paid,8)+" WAM"],["Total registrado",balance==null||paid==null?null:number(Number(balance)+Number(paid),8)+" WAM"],["Fonte",d.source||"Pool"],["Atualizado",d.updatedAt?new Date(d.updatedAt).toLocaleString("pt-BR"):null]].map(([k,v])=>row(k,v)).join("");renderMarket(last.market);}
+function renderPool(d){last.pool=d;if(!d||d.available!==true){["balance","paid","earned","balance-brl","paid-brl","earned-brl"].forEach(id=>setText(id,"Indisponível"));$("wallet-info").innerHTML=[["Endereço",WAM_WALLET_PLACEHOLDER],["Status da pool","Indisponível"],["Motivo",d?.error||"A API da pool não respondeu"],["Fonte",d?.source||"Pool WAM"]].map(([k,v])=>row(k,v)).join("");renderMarket(last.market);return}const p=d.data||{};const balance=p.balance,paid=p.totalPaid,valid=p.validShares,rejected=p.rejectedShares;setMetric("balance",balance==null?null:number(balance,8),"WAM");setMetric("paid",paid==null?null:number(paid,8),"WAM");setMetric("earned",balance==null||paid==null?null:number(Number(balance)+Number(paid),8),"WAM");if(valid!=null)setMetric("shares",valid);if(valid!=null||rejected!=null){const total=Number(valid||0)+Number(rejected||0);setText("reject-rate","Válidas: "+val(valid)+" · Rejeitadas: "+val(rejected)+(total>0?" · Rejeição: "+number(Number(rejected||0)/total*100,2)+"%":""))}else if(last.mining?.validShares!=null)setMetric("shares",last.mining.validShares);$("wallet-info").innerHTML=[["Endereço",WAM_WALLET_PLACEHOLDER],["Saldo pendente na pool",balance==null?null:number(balance,8)+" WAM"],["Total pago pela pool",paid==null?null:number(paid,8)+" WAM"],["Total registrado",balance==null||paid==null?null:number(Number(balance)+Number(paid),8)+" WAM"],["Diagnóstico",d.error||"Dados recebidos"],["Fonte",d.source||"Pool"],["Atualizado",d.updatedAt?new Date(d.updatedAt).toLocaleString("pt-BR"):null]].map(([k,v])=>row(k,v)).join("");renderMarket(last.market);}
 function renderLogs(d){last.logs=d;const lines=Array.isArray(d.lines)?d.lines:[];$("terminal").textContent=lines.map(x=>typeof x==="string"?x:x.line||JSON.stringify(x)).join(String.fromCharCode(10))||"Nenhuma linha de log disponível.";const activity=lines.slice(-8).reverse();$("activities").innerHTML=activity.length?activity.map(x=>{const s=typeof x==="string"?x:x.line||JSON.stringify(x);const m=s.match(/(\d{2}:\d{2}:\d{2})/);return '<div class="activityrow"><span>'+escapeHtml(m?m[1]:"—")+'</span><strong>'+escapeHtml(s.slice(0,110))+'</strong><span class="chip">Log</span></div>'}).join(""):'<div class="empty">Logs ainda não conectados.</div>'}
 async function getJson(url){const r=await fetch(url,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d}
 async function refresh(){const stamp=new Date();$("updated").textContent=stamp.toLocaleTimeString("pt-BR");const results=await Promise.allSettled([getJson("/api/mining"),getJson("/api/pool-miner"),getJson("/api/wam-logs"),getJson("/api/market")]);if(results[0].status==="fulfilled")renderMining(results[0].value);else $("connection").textContent="Falha no monitor local";if(results[1].status==="fulfilled")renderPool(results[1].value);if(results[2].status==="fulfilled")renderLogs(results[2].value);if(results[3].status==="fulfilled")renderMarket(results[3].value)}
@@ -190,6 +190,7 @@ async function controlMiner(action){
     await refresh();
   }catch(error){msg.textContent="Falha no controle: "+error.message; if(pause)pause.disabled=false;if(start)start.disabled=false;}
 }
+document.querySelectorAll('form[action="/api/miner-control"]').forEach(form=>form.addEventListener("submit",event=>{event.preventDefault();controlMiner(form.querySelector("input").value);}));
 // Handler global chamado diretamente pelo onclick dos dois botões.
 window.wamMinerAction = function(action) {
   const msg = $("miner-control-message");
@@ -197,13 +198,13 @@ window.wamMinerAction = function(action) {
   controlMiner(action);
 };
 $("refresh").addEventListener("click",refresh);$("refresh-state").textContent=(REFRESH_MS/1000)+"s";refresh();setInterval(refresh,REFRESH_MS);
-</script></body></html>`.replace("__REFRESH_MS__", String(REFRESH_MS)).replace("WAM_WALLET_PLACEHOLDER", JSON.stringify(WAM_WALLET));
+</script></body></html>`.replace("__REFRESH_MS__", String(REFRESH_MS)).replaceAll("WAM_WALLET_PLACEHOLDER", JSON.stringify(WAM_WALLET));
 
 function send(res, status, value) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(value));
 }
-function parseNum(x) { if (x === null || x === undefined || x === "") return null; const n = Number(x); return Number.isFinite(n) ? n : null; }
+function parseNum(x) { if (typeof x !== "number" && typeof x !== "string" || typeof x === "string" && !x.trim()) return null; const n = Number(x); return Number.isFinite(n) ? n : null; }
 let hashrateHistory = [];
 try {
   const saved = JSON.parse(fs.readFileSync(HASHRATE_HISTORY_FILE, "utf8"));
@@ -233,16 +234,17 @@ function findPoolField(root, aliases, depth=0) {
     }
   }
   for (const value of Object.values(root)) {
-    if (value && typeof value === "object") { const found=findPoolField(value,aliases,depth+1); if(found!==null) return found; }
+    if (value && typeof value === "object" && !Array.isArray(value)) { const found=findPoolField(value,aliases,depth+1); if(found!==null) return found; }
   }
   return null;
 }
 function normalizePool(raw) {
   const valid=findPoolField(raw,["validShares","sharesValidas","acceptedShares","accepted","valid"]);
   const rejected=findPoolField(raw,["rejectedShares","sharesRejeitadas","rejected"]);
-  const balance=findPoolField(raw,["balance","saldo","pendingBalance","pending","unpaid","immatureBalance","owed","amountOwed"]);
-  const totalPaid=findPoolField(raw,["totalPaid","totalPago","paid","total_paid","paidAmount","payments"]);
-  return { balance, totalPaid, validShares:valid, rejectedShares:rejected, raw };
+  const balance=findPoolField(raw,["balance","saldo","pendingBalance","pending","unpaid","owed","amountOwed"]);
+  const totalPaid=findPoolField(raw,["totalPaid","totalPago","paid","total_paid","paidAmount","totalPayments"]);
+  const totalEarned = balance !== null && totalPaid !== null ? balance + totalPaid : null;
+  return { balance, totalPaid, totalEarned, validShares:valid, rejectedShares:rejected };
 }
 async function getMonitor() {
   try {
@@ -269,6 +271,8 @@ async function getMonitor() {
         }
       }
     } catch {}
+    const stopped = d.serviceActive === false && d.minerActive !== true;
+    if (stopped) { d.hashrate = 0; d.activeThreads = 0; d.cpuPercent = 0; }
     saveHashrateSample(d.hashrate ?? d.taxaHashrate);
     return {
       ...d,
@@ -300,7 +304,8 @@ async function getPool() {
     if (!r.ok) throw new Error("Pool respondeu HTTP " + r.status);
     const raw = await r.json();
     if (!raw || typeof raw !== "object") throw new Error("Resposta da pool em formato inesperado");
-    return { available: true, source: "Pool WAM · /api/miner", updatedAt: new Date().toISOString(), data: normalizePool(raw) };
+    const data = normalizePool(raw);
+    return { available: true, source: "Pool WAM · /api/miner", updatedAt: new Date().toISOString(), data, error: data.balance === null || data.totalPaid === null ? "A pool respondeu, mas não informou todos os valores financeiros reconhecidos." : null };
   } catch (e) { return { available: false, source: "Pool WAM · /api/miner", error: e.message, data: {} }; }
 }
 async function getMarket() {
@@ -332,6 +337,9 @@ const server = http.createServer(async (req, res) => {
     req.on("data", chunk => { body += chunk; if (body.length > 2048) req.destroy(); });
     req.on("end", async () => {
       try {
+        const origin = req.headers.origin;
+        const expected = new Set(["https://" + req.headers.host, "http://" + req.headers.host]);
+        if (origin && !expected.has(origin)) return send(res, 403, {success:false,error:"Origem não autorizada"});
         const type = String(req.headers["content-type"] || "");
         const action = type.includes("application/x-www-form-urlencoded")
           ? (new URLSearchParams(body).get("action") || "")
@@ -347,9 +355,11 @@ const server = http.createServer(async (req, res) => {
         const result = await response.json().catch(() => ({}));
         const ok = response.ok && result.success === true;
         if (!ok) throw new Error(result.message || result.error || ("Falha no controle (HTTP " + response.status + ")"));
+        if (type.includes("application/json")) return send(res, 200, result);
         res.writeHead(303, { location: "/?miner=" + (action === "stop" ? "paused" : "running"), "cache-control": "no-store" });
         return res.end();
       } catch (error) {
+        if (String(req.headers["content-type"] || "").includes("application/json")) return send(res, 503, {success:false,error:error.message});
         const detail = String(error.message || error).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
         res.writeHead(503, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
         return res.end("<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>Controle WAM</title><body style='font:16px system-ui;max-width:650px;margin:12vh auto;padding:24px;color:#172238'><h2>Falha no controle da mineração</h2><p>" + detail + "</p><p><a href='/'>Voltar ao painel</a></p></body></html>");
